@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}TaskBoard{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('main.dashboard') }}">TaskBoard</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a href="/my-work">My Work</a>
+        <a href="/projects/1/board">Board</a>
+        <a href="/projects/1/backlog">Backlog</a>
+        <a href="/projects/1/sprints">Sprints</a>
+        <a href="/projects/1/members">Members</a>
+        <a href="/projects/1/search">Search</a>
+        <a href="/login">Log in</a>
+        <a href="/register">Register</a>
+        <a href="/logout">Log out</a>
+      </nav>
+    </header>
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
