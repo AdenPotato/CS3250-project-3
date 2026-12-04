@@ -1,13 +1,28 @@
 """
 sqlalchemy domain models for users, projects, memberships, sprints, issues and comments.
 
-Authors: Isabella Eaton
+Authors: Isabella Eaton, Juan De La Garza
 """
 
 from datetime import datetime, timezone
 from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 from .extensions import db
+
+ROLE_OWNER = "owner"
+ROLE_MEMBER = "member"
+ROLES = (ROLE_OWNER, ROLE_MEMBER)
+ISSUE_TYPES = ("story", "bug", "task")
+PRIORITIES = ("low", "medium", "high")
+ISSUE_STATUSES = ("To Do", "In Progress", "Done")
+SPRINT_STATUSES = ("Planned", "Active", "Completed")
+STORY_POINTS = (1, 2, 3, 5, 8, 13)
+
+
+def allowed_values(column: str, values) -> db.CheckConstraint:
+    """build a check constraint limiting a column to the given values."""
+    listed = ", ".join(repr(v) for v in values)
+    return db.CheckConstraint(f"{column} IN ({listed})", name=f"ck_{column}_allowed")
 
 
 def utcnow():
@@ -51,11 +66,13 @@ class Project(db.Model):
     """project workspace owned and worked on by members."""
 
     __tablename__ = "projects"
+    __table_args__ = (db.CheckConstraint("key ~ '^[A-Z]{2,6}$'", name="ck_project_key_format"),)
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
     key = db.Column(db.String(6), unique=True, nullable=False)
     description = db.Column(db.Text, default="", nullable=False)
+    next_issue_number = db.Column(db.Integer, default=1, nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
 
     members = db.relationship(
@@ -68,17 +85,30 @@ class Project(db.Model):
         "Issue", back_populates="project", cascade="all, delete-orphan"
     )
 
+    def allocate_issue_number(self) -> int:
+        """return the next issue number and advance the counter.
+
+        call it in the same transaction as the issue insert, on a project row
+        loaded with ProjectRepository.get_for_update so concurrent creates wait.
+        """
+        number = self.next_issue_number
+        self.next_issue_number = number + 1
+        return number
+
 
 class ProjectMember(db.Model):
     """association linking a user to a project with an owner or member role."""
 
     __tablename__ = "project_members"
-    __table_args__ = (db.UniqueConstraint("project_id", "user_id", name="uq_project_user"),)
+    __table_args__ = (
+        db.UniqueConstraint("project_id", "user_id", name="uq_project_user"),
+        allowed_values("role", ROLES),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     project_id = db.Column(db.Integer, db.ForeignKey("projects.id"), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    role = db.Column(db.String(20), default="member", nullable=False)
+    role = db.Column(db.String(20), default=ROLE_MEMBER, nullable=False)
     joined_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
 
     project = db.relationship("Project", back_populates="members")
@@ -89,13 +119,24 @@ class Sprint(db.Model):
     """time-boxed iteration within a project."""
 
     __tablename__ = "sprints"
+    __table_args__ = (
+        db.CheckConstraint("end_date > start_date", name="ck_sprint_dates"),
+        allowed_values("status", SPRINT_STATUSES),
+        # at most one active sprint per project (US7.3); the service checks it first
+        db.Index(
+            "uq_one_active_sprint",
+            "project_id",
+            unique=True,
+            postgresql_where=db.text("status = 'Active'"),
+        ),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     project_id = db.Column(db.Integer, db.ForeignKey("projects.id"), nullable=False)
     name = db.Column(db.String(100), nullable=False)
     status = db.Column(db.String(20), default="Planned", nullable=False)
-    start_date = db.Column(db.Date, nullable=True)
-    end_date = db.Column(db.Date, nullable=True)
+    start_date = db.Column(db.Date, nullable=False)
+    end_date = db.Column(db.Date, nullable=False)
 
     project = db.relationship("Project", back_populates="sprints")
     issues = db.relationship("Issue", back_populates="sprint")
@@ -107,6 +148,13 @@ class Issue(db.Model):
     __tablename__ = "issues"
     __table_args__ = (
         db.UniqueConstraint("project_id", "issue_number", name="uq_project_issue_num"),
+        allowed_values("issue_type", ISSUE_TYPES),
+        allowed_values("priority", PRIORITIES),
+        allowed_values("status", ISSUE_STATUSES),
+        db.CheckConstraint(
+            f"story_points IS NULL OR story_points IN {STORY_POINTS}",
+            name="ck_issue_story_points",
+        ),
     )
 
     id = db.Column(db.Integer, primary_key=True)

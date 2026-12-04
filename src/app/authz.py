@@ -1,13 +1,13 @@
 """
 shared authorization decorators for project member and owner access checks.
 
-Authors: Isabella Eaton
+Authors: Isabella Eaton, Juan De La Garza
 """
 
 from functools import wraps
 from flask import abort
 from flask_login import current_user, login_required
-from .models import ProjectMember
+from .models import ROLE_OWNER, ProjectMember
 
 
 def get_membership(project_id: int, user_id: int):
@@ -36,7 +36,7 @@ def require_owner(view_func):
     @login_required
     def wrapped(project_id: int, *args, **kwargs):
         membership = get_membership(project_id, current_user.id)
-        if membership is None or membership.role != "owner":
+        if membership is None or membership.role != ROLE_OWNER:
             abort(403)
         return view_func(project_id, *args, **kwargs)
 
