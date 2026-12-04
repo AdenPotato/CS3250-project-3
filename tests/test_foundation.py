@@ -1,7 +1,7 @@
 """
 foundation tests for seed data, dashboard views, role authorization and stub routes.
 
-Authors: Isabella Eaton
+Authors: Isabella Eaton, Juan De La Garza
 """
 
 from app.models import Issue, Project, Sprint, User
@@ -13,7 +13,7 @@ def test_seed_data_populated(app):
         assert User.query.count() == 3
         assert Project.query.count() == 1
         assert Sprint.query.count() == 1
-        assert Issue.query.count() == 3
+        assert Issue.query.count() == 4
 
 
 def test_dashboard_lists_user_projects(auth_client):

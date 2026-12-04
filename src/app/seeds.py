@@ -1,12 +1,21 @@
 """
 idempotent database seed helper for users, projects, sprints, issues and comments.
 
-Authors: Isabella Eaton
+Authors: Isabella Eaton, Juan De La Garza
 """
 
 from datetime import date, timedelta
 from .extensions import db
-from .models import Comment, Issue, Project, ProjectMember, Sprint, User
+from .models import (
+    ROLE_MEMBER,
+    ROLE_OWNER,
+    Comment,
+    Issue,
+    Project,
+    ProjectMember,
+    Sprint,
+    User,
+)
 
 
 def seed_database() -> None:
@@ -35,8 +44,8 @@ def seed_database() -> None:
     db.session.flush()
 
     db.session.add_all([
-        ProjectMember(project_id=project.id, user_id=owner.id, role="owner"),
-        ProjectMember(project_id=project.id, user_id=member.id, role="member"),
+        ProjectMember(project_id=project.id, user_id=owner.id, role=ROLE_OWNER),
+        ProjectMember(project_id=project.id, user_id=member.id, role=ROLE_MEMBER),
     ])
 
     today = date.today()
@@ -54,7 +63,7 @@ def seed_database() -> None:
         project_id=project.id,
         sprint_id=sprint.id,
         assignee_id=owner.id,
-        issue_number=1,
+        issue_number=project.allocate_issue_number(),
         title="Define backlog workflow",
         description="Seeded To Do issue.",
         issue_type="story",
@@ -66,7 +75,7 @@ def seed_database() -> None:
         project_id=project.id,
         sprint_id=sprint.id,
         assignee_id=member.id,
-        issue_number=2,
+        issue_number=project.allocate_issue_number(),
         title="Build sprint board columns",
         description="Seeded In Progress issue.",
         issue_type="task",
@@ -78,7 +87,7 @@ def seed_database() -> None:
         project_id=project.id,
         sprint_id=None,
         assignee_id=owner.id,
-        issue_number=3,
+        issue_number=project.allocate_issue_number(),
         title="Set up repository guidelines",
         description="Seeded Done backlog issue.",
         issue_type="bug",
@@ -86,7 +95,19 @@ def seed_database() -> None:
         status="Done",
         story_points=2,
     )
-    db.session.add_all([issue_todo, issue_progress, issue_done])
+    issue_backlog = Issue(
+        project_id=project.id,
+        sprint_id=None,
+        assignee_id=None,
+        issue_number=project.allocate_issue_number(),
+        title="Add sprint burndown export",
+        description="Seeded To Do backlog issue, not in any sprint.",
+        issue_type="story",
+        priority="medium",
+        status="To Do",
+        story_points=None,
+    )
+    db.session.add_all([issue_todo, issue_progress, issue_done, issue_backlog])
     db.session.flush()
 
     db.session.add(
