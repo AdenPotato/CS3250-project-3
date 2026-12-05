@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — TaskBoard{% endblock %}
+
+{% block content %}
+  <h1>My Projects</h1>
+  {% if projects %}
+    {% for project in projects %}
+      <article class="card">
+        <div>
+          <strong>{{ project.name }}</strong>
+          <span class="badge">{{ project.key }}</span>
+        </div>
+        {% if project.description %}
+          <p>{{ project.description }}</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  {% else %}
+    <div class="card empty-state">
+      <p>You have no projects yet</p>
+    </div>
+  {% endif %}
+{% endblock %}
