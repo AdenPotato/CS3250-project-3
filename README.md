@@ -222,7 +222,11 @@ Source: `uml/sequence-US7.wsd` (to be written in Sprint 1)
 
 # Model
 
-Source: [uml/class.wsd](uml/class.wsd) (to be written in Sprint 1). Planned model classes: User, Project, ProjectMember (owner or member role), Issue, Sprint and Comment - all created by the Sprint 1 foundation, so no story changes the schema.
+Source: [uml/class.wsd](uml/class.wsd)
+
+![Class diagram](uml/class.png)
+
+Model classes: User, Project, ProjectMember (owner or member role), Issue, Sprint and Comment - all created by the Sprint 1 foundation, so no story changes the schema. An issue with no sprint is in the backlog, and a project has at most one active sprint.
 
 # Development Process
 
