@@ -218,7 +218,9 @@ Justification (one or two sentences: team size, hours available, course load): <
 
 The sequence diagram documents US7 (move backlog issues into a sprint and start it), from the browser through the presentation, business logic and data access layers to PostgreSQL.
 
-Source: `uml/sequence-US7.wsd` (to be written in Sprint 1)
+![Sequence diagram for US7: plan and start a sprint](uml/sequence-US7.png)
+
+Source: [uml/sequence-US7.wsd](uml/sequence-US7.wsd)
 
 # Model
 
