@@ -8,9 +8,13 @@ Repository: https://github.com/AdenPotato/CS3250-project-3
 
 | Person | GitHub | Role |
 | --- | --- | --- |
-| `<name>` | `<login>` | Scrum Master |
-| `<name>` | `<login>` | Developer |
-| `<name>` | `<login>` | Developer |
+| Aden Lytle | `AdenPotato` | Scrum Master, repo owner, developer, tester, documenter |
+| Johnny (Juan) De La Garza | `jdelagar` | Developer, tester |
+| Isabella Eaton | `ellaevelynn` | Tester, documenter |
+| Elijah Damian-Ortiz | `damian-ortiz-elijah` | Developer, tester |
+| Hilb Yeromin | `red-kaleena`, `bessarabian` | Developer, tester, documenter |
+
+Scrum Master: Aden Lytle. The Product Owner is the instructor.
 
 # Overview
 
@@ -183,17 +187,19 @@ Priority Score = User value / Story points
 
 | ID | Rank | User value | Story Points | Priority Score | Depends on | Type |
 | --- | --- | --- | --- | --- | --- | --- |
-| US1 | — | 3 | — | — | — | Required |
-| US2 | — | 3 | — | — | — | Required |
-| US3 | — | 3 | — | — | — | Required |
-| US4 | — | 2 | — | — | — | Required |
-| US5 | — | 3 | — | — | — | Required |
-| US6 | — | 3 | — | — | — | Required |
-| US7 | — | 2 | — | — | — | Required |
-| US8 | — | 1 | — | — | — | Optional |
-| US9 | — | 1 | — | — | — | Optional |
-| US10 | — | 2 | — | — | — | Optional |
-| US11 | — | 1 | — | — | — | Optional |
+| US1 | 3 | 3 | 3 | 1.00 | Foundation | Required |
+| US2 | 1 | 3 | 2 | 1.50 | Foundation | Required |
+| US3 | 2 | 3 | 2 | 1.50 | Foundation | Required |
+| US4 | 6 | 2 | 3 | 0.67 | Foundation | Required |
+| US5 | 7 | 3 | 5 | 0.60 | Foundation | Required |
+| US6 | 8 | 3 | 5 | 0.60 | Foundation | Required |
+| US7 | 11 | 2 | 8 | 0.25 | Foundation | Required |
+| US8 | 9 | 1 | 2 | 0.50 | Foundation | Optional |
+| US9 | 10 | 1 | 3 | 0.33 | Foundation | Optional |
+| US10 | 4 | 2 | 2 | 1.00 | Foundation | Optional |
+| US11 | 5 | 1 | 1 | 1.00 | Foundation | Optional |
+
+Ties are broken by higher user value, then by story number. Totals: 36 points, 28 of them required.
 
 No story depends on another; every story depends only on the Sprint 1 foundation (see [Designed to be independent](#designed-to-be-independent)). US2's login works with the seeded accounts before US1 is built, and every other story works on the seeded project, members, issues and sprint.
 
@@ -202,17 +208,21 @@ No story depends on another; every story depends only on the Sprint 1 foundation
 Sprint 0 covers planning only: product vision, user stories, estimates, backlog prioritization, UML diagrams, repository setup and the development environment. No implementation is scheduled in Sprint 0. Sprints 1-3 are one week each and end in a tagged release (v1, v2, v3).
 
 ```
-Team capacity (story points per sprint): <your team's capacity>
+Team capacity (story points per sprint): 18 story points
 
-Justification (one or two sentences: team size, hours available, course load): <justification>
+Justification (one or two sentences: team size, hours available, course load): With 5 team members balancing coursework and part-time jobs, each contributing about 8 hours a week, the team carries 18 story points per sprint - slightly above Project 2's 16 because the Sprint 1 foundation was built ahead of the stories.
 ```
 
 | Sprint | User stories (in order) | Story points planned | Points remaining after sprint | Dependencies checked (Y/N) |
 | --- | --- | --- | --- | --- |
-| Sprint 1 |  |  |  |  |
-| Sprint 2 |  |  |  |  |
-| Sprint 3 (optional) |  |  |  |  |
-| **Total** |  |  |  |  |
+| Sprint 1 | Foundation (no points), US2 (2), US3 (2), US1 (3), US4 (3), US7 (8) | 18 | 18 | Y |
+| Sprint 2 | US5 (5), US6 (5), US10 (2), US11 (1) | 13 | 5 | Y |
+| Sprint 3 (optional) | US8 (2), US9 (3) | 5 | 0 | Y |
+| **Total** | All 7 required + optional US8-US11 | 36 | - | Y |
+
+Planned burndown (points remaining): start 36, after Sprint 1 18, after Sprint 2 5, after Sprint 3 0.
+
+Every story depends only on the Sprint 1 foundation, which is built first. All required stories (28 points) are planned in Sprints 1 and 2. US7 is ranked last by priority score but was planned into Sprint 1 because its owner started it alongside the foundation; US5 and US6 move to Sprint 2 to keep Sprint 1 within capacity.
 
 # Sequence Diagram
 
@@ -232,9 +242,9 @@ Model classes: User, Project, ProjectMember (owner or member role), Issue, Sprin
 
 # Development Process
 
-Work is tracked on a GitHub Projects board with the columns **To Do, In Progress, In Review, Done**. Every task is a GitHub issue titled `US#: description`, referenced in its commits and pull requests. Cards move as work happens, and each sprint ends with a board screenshot at `scrum/sprint_#/board.png`.
+Work is tracked on the [CS3250 Project 3 Board](https://github.com/users/AdenPotato/projects/7), a GitHub Projects board with the columns **To Do, In Progress, In Review, Done**. Every task is a GitHub issue titled `US#: description`, referenced in its commits and pull requests. Cards move as work happens, and each sprint ends with a board screenshot at `scrum/sprint_#/board.png`.
 
-Branches: `main` holds tagged releases and is protected (one approving review); `dev` is the integration branch. Scrum records are in [scrum/](scrum/).
+Branches: `main` holds tagged releases and is protected (one approving review); `dev` is the integration branch, reached only through pull requests. Each task gets a branch off `dev` named `<issue#>-short-slug`, and its commits and pull request title read `CS-<issue#> <message>`. Each issue sits in a `Sprint 1`-`Sprint 3` milestone. Scrum records are in [scrum/](scrum/).
 
 Burndown chart (ideal and actual lines, sprint dates on the x-axis, remaining story points on the y-axis):
 
@@ -250,10 +260,43 @@ Neither the white-box nor the black-box test targets registration or authenticat
 
 # Deployment
 
-To be written with the Docker Compose setup:
+TaskBoard runs as two Docker Compose containers:
+
+| Container | Image | What it does |
+| --- | --- | --- |
+| `db` | `postgres:16-alpine` | PostgreSQL, data kept in the named volume `pgdata`, health-checked with `pg_isready` |
+| `web` | built from the `Dockerfile` (Python 3.12) | the Flask app under gunicorn on port 5000, started once `db` is healthy |
+
+From the repository root:
 
 ```bash
-cp .env.example .env
-docker compose up --build      # http://localhost:5000
-docker compose down            # stop, keep the data
+cp .env.example .env              # placeholder values; set your own SECRET_KEY
+docker compose up --build         # http://localhost:5000
+docker compose down               # stop, keep the data
+docker compose down -v            # stop and wipe the database volume - after a model change
+```
+
+Environment variables (from `.env`; `.env` is never committed):
+
+| Variable | Purpose |
+| --- | --- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | PostgreSQL credentials and database name |
+| `DATABASE_URL` | SQLAlchemy URL the app connects with, `postgresql+psycopg://...@db:5432/...` |
+| `SECRET_KEY` | Flask session and CSRF signing key |
+| `AUTO_SEED` | `true` loads the seed data on start; the seeding is idempotent |
+
+Seeded accounts for trying the app (password `Password123!` for each):
+
+| Username | Role |
+| --- | --- |
+| `alex` | owner of the seeded project `WEB` (TaskBoard Core) |
+| `sam` | member of `WEB` |
+| `jordan` | in no project |
+
+Tests run against PostgreSQL in a separate `_test` database:
+
+```bash
+docker compose up -d db
+coverage run -m pytest tests && coverage html    # writes htmlcov/
+flake8 src tests
 ```
