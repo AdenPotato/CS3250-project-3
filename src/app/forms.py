@@ -1,0 +1,42 @@
+"""
+flask-wtf forms for user input, with validators that mirror the acceptance criteria.
+
+Authors: Juan De La Garza
+"""
+
+from flask_wtf import FlaskForm
+from wtforms import DateField, SelectMultipleField, StringField, SubmitField
+from wtforms.validators import DataRequired, Length, ValidationError
+from wtforms.widgets import CheckboxInput, ListWidget
+
+
+class SprintForm(FlaskForm):
+    """create a sprint with a name and an end date after its start date (US7.1)."""
+
+    name = StringField("Name", validators=[DataRequired(), Length(max=100)])
+    start_date = DateField("Start date", validators=[DataRequired()])
+    end_date = DateField("End date", validators=[DataRequired()])
+    submit = SubmitField("Create sprint")
+
+    def validate_end_date(self, field):
+        """reject an end date on or before the start date."""
+        if self.start_date.data and field.data and field.data <= self.start_date.data:
+            raise ValidationError("end date must be after start date")
+
+
+class AddIssuesForm(FlaskForm):
+    """pick issues that are in no sprint to add to a planned sprint (US7.2)."""
+
+    issue_ids = SelectMultipleField(
+        "Issues",
+        coerce=int,
+        option_widget=CheckboxInput(),
+        widget=ListWidget(prefix_label=False),
+    )
+    submit = SubmitField("Add to sprint")
+
+
+class SprintActionForm(FlaskForm):
+    """a button-only form, so start and complete carry a csrf token."""
+
+    submit = SubmitField("Go")

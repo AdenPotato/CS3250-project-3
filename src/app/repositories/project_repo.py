@@ -33,3 +33,8 @@ class ProjectRepository:
         use it before allocate_issue_number so two creates cannot take the same number.
         """
         return db.session.get(Project, project_id, with_for_update=True)
+
+    @staticmethod
+    def get_membership(project_id: int, user_id: int):
+        """return the user's membership row in the project, or none."""
+        return ProjectMember.query.filter_by(project_id=project_id, user_id=user_id).first()
