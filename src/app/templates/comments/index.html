@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Comments · {{ issue.issue_key }}{% endblock %}
+{% block content %}
+  <h1>Comments on {{ issue.issue_key }}</h1>
+  <p>{{ issue.title }}</p>
+  <form class="card" method="post">
+    {{ form.hidden_tag() }}
+    {{ form.body.label }}
+    {{ form.body(rows=4) }}
+    {% for message in form.body.errors %}
+      <p role="alert" class="field-error">{{ message }}</p>
+    {% endfor %}
+    <button type="submit">Post comment</button>
+  </form>
+  <ol id="comments">
+    {% for comment in comments %}
+      <li class="card">
+        <strong>{{ comment.author.username }}</strong>
+        <time datetime="{{ comment.created_at.isoformat() }}">{{ comment.created_at.strftime('%Y-%m-%d %H:%M %Z') }}</time>
+        <p style="white-space: pre-wrap; overflow-wrap: anywhere">{{ comment.body }}</p>
+      </li>
+    {% endfor %}
+  </ol>
+  {% if not comments %}<p>No comments yet.</p>{% endif %}
+{% endblock %}

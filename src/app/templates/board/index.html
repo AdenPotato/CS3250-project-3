@@ -29,6 +29,7 @@
             <article class="card issue-card" id="issue-{{ issue.id }}">
               <strong class="issue-key">{{ issue.issue_key }}</strong> <span class="issue-title">{{ issue.title }}</span>
               <p class="meta">
+                <a href="{{ url_for('comments.index', project_id=project.id, issue_id=issue.id) }}">Comments</a>
                 <span class="issue-assignee">{{ issue.assignee.username if issue.assignee else "Unassigned" }}</span>
                 · <span class="issue-points">{{ issue.story_points if issue.story_points is not none else "-" }} pts</span>
               </p>
