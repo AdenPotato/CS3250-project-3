@@ -25,7 +25,6 @@ def member_coming_soon(project_id: int):
     )
 
 
-@projects_bp.get("/members")
 @projects_bp.get("/sprints")
 @require_owner
 def owner_coming_soon(project_id: int):

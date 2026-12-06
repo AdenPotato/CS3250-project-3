@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Members - {{ project.name }} - TaskBoard{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ project.key }}</p>
+      <h1>Members</h1>
+      <p class="muted">Manage who can work in {{ project.name }}.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Add a member</h2>
+    <form id="add-member-form" method="post" action="{{ url_for('members.index', project_id=project.id) }}" class="form-row">
+      {{ form.hidden_tag() }}
+      <div class="field">
+        {{ form.username.label }}
+        {{ form.username(id="member-username", class="input", placeholder="username", autocomplete="off") }}
+        {% for message in form.username.errors %}
+          <p class="error">{{ message }}</p>
+        {% endfor %}
+      </div>
+      {{ form.submit(id="member-add-submit", class="btn") }}
+    </form>
+    {% if error %}
+      <p id="member-error" class="error">{{ error }}</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Project members</h2>
+    {% if members %}
+      <ul id="member-list" class="member-list">
+        {% for membership in members %}
+          <li class="member-row" data-username="{{ membership.user.username }}">
+            <div class="member-identity">
+              <strong>{{ membership.user.username }}</strong>
+              <span class="badge">{{ membership.role|capitalize }}</span>
+              <span class="muted">{{ membership.user.email }}</span>
+            </div>
+            {% if membership.role != "owner" %}
+              <form method="post" action="{{ url_for('members.remove', project_id=project.id, user_id=membership.user_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button id="remove-{{ membership.user.username }}" class="btn btn-danger" type="submit">Remove</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <p>No members yet</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
