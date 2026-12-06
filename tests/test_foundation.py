@@ -56,7 +56,7 @@ def test_member_denied_403_on_owner_routes(auth_client):
 def test_coming_soon_pages(auth_client):
     """verify stub coming-soon routes respond with 200."""
     c = auth_client("alex")
-    for path in ("/login", "/register", "/logout", "/my-work", "/projects/1/board"):
+    for path in ("/register", "/my-work", "/projects/1/board"):
         resp = c.get(path)
         assert resp.status_code == 200
         assert b"Coming soon" in resp.data

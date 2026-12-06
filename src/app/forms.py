@@ -5,7 +5,7 @@ Authors: Juan De La Garza, Aden Lytle
 """
 
 from flask_wtf import FlaskForm
-from wtforms import DateField, SelectMultipleField, StringField, SubmitField
+from wtforms import DateField, PasswordField, SelectMultipleField, StringField, SubmitField
 from wtforms.validators import DataRequired, Length, Regexp, ValidationError
 from wtforms.widgets import CheckboxInput, ListWidget
 
@@ -60,3 +60,11 @@ class ProjectForm(FlaskForm):
         ],
     )
     submit = SubmitField("Create project")
+
+
+class LoginForm(FlaskForm):
+    """log in with a username and password (US2.1, US2.2)."""
+
+    username = StringField("Username", validators=[DataRequired(), Length(max=80)])
+    password = PasswordField("Password", validators=[DataRequired()])
+    submit = SubmitField("Log in")
