@@ -12,11 +12,14 @@ from wtforms import (
     SelectMultipleField,
     StringField,
     SubmitField,
+    TextAreaField,
 )
 from wtforms.validators import DataRequired, Length, Regexp, ValidationError
 from wtforms.widgets import CheckboxInput, ListWidget
 
-from .models import ISSUE_STATUSES
+from .models import ISSUE_STATUSES, ISSUE_TYPES, PRIORITIES, STORY_POINTS
+
+UNASSIGNED = 0
 
 
 class SprintForm(FlaskForm):
@@ -84,3 +87,65 @@ class StatusForm(FlaskForm):
 
     status = SelectField("Status", choices=list(ISSUE_STATUSES))
     submit = SubmitField("Move")
+
+
+def optional_int(value):
+    """turn a submitted select value into an int, or none when it is left blank.
+
+    text that is not a number is returned as is, so the field's own validator names it.
+    """
+    if value in (None, "", "None"):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return value
+
+
+class IssueForm(FlaskForm):
+    """create or edit a backlog issue (US5.1, US5.2, US5.3).
+
+    the route fills assignee_id.choices with the project's members only (US5.5).
+    """
+
+    title = StringField(
+        "Title",
+        validators=[
+            DataRequired(message="title is required"),
+            Length(max=200, message="title must be at most 200 characters"),
+        ],
+    )
+    description = TextAreaField("Description")
+    issue_type = SelectField(
+        "Type", choices=[(value, value.capitalize()) for value in ISSUE_TYPES]
+    )
+    priority = SelectField(
+        "Priority",
+        choices=[(value, value.capitalize()) for value in PRIORITIES],
+        default="medium",
+    )
+    story_points = SelectField(
+        "Story points",
+        choices=[("", "-")] + [(points, str(points)) for points in STORY_POINTS],
+        coerce=optional_int,
+        validate_choice=False,
+    )
+    assignee_id = SelectField("Assignee", coerce=int, default=UNASSIGNED)
+    submit = SubmitField("Save issue")
+
+    def validate_story_points(self, field):
+        """accept no points, or only 1, 2, 3, 5, 8 or 13."""
+        if field.data is not None and field.data not in STORY_POINTS:
+            raise ValidationError("story points must be one of 1, 2, 3, 5, 8, 13")
+
+    def set_assignees(self, users) -> None:
+        """offer unassigned plus the given users as the assignee choices."""
+        self.assignee_id.choices = [(UNASSIGNED, "Unassigned")] + [
+            (user.id, user.username) for user in users
+        ]
+
+
+class ConfirmForm(FlaskForm):
+    """a button-only form that confirms a destructive action, such as a delete."""
+
+    submit = SubmitField("Delete")

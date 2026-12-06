@@ -6,6 +6,7 @@ Authors: Isabella Eaton, Juan De La Garza, Aden Lytle
 
 from .main import main_bp
 from .board import board_bp
+from .issues import issues_bp
 from .projects import projects_bp
 from .sprints import sprints_bp
 from .auth import auth_bp
@@ -18,4 +19,5 @@ __all__ = [
     "auth_bp",
     "project_create_bp",
     "board_bp",
+    "issues_bp",
 ]
