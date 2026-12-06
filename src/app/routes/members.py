@@ -1,29 +1,20 @@
 """
-project member routes for listing, adding and removing members.
+project member routes for listing, adding and removing members (US4).
 
-Authors: bessarabian
+Authors: bessarabian, Aden Lytle
 """
 
 from flask import Blueprint, abort, redirect, render_template, url_for
 from flask_login import current_user
 
 from ..authz import require_owner
-from ..forms import AddMemberForm
-from ..repositories import ProjectRepository
-from ..services.errors import NotFoundError, ValidationError
+from ..forms import AddMemberForm, RemoveMemberForm
+from ..services.errors import ValidationError
 from ..services.member_service import MemberService
 
 members_bp = Blueprint(
     "members", __name__, url_prefix="/projects/<int:project_id>/members"
 )
-
-
-def _get_project_or_404(project_id: int):
-    """return the project or abort with 404 when it does not exist."""
-    project = ProjectRepository.get_by_id(project_id)
-    if project is None:
-        abort(404)
-    return project
 
 
 def _render_page(project, form, error=None):
@@ -42,7 +33,7 @@ def _render_page(project, form, error=None):
 @require_owner
 def index(project_id: int):
     """show the project's members and the add-member form."""
-    project = _get_project_or_404(project_id)
+    project = MemberService.get_project(project_id)
     return _render_page(project, AddMemberForm())
 
 
@@ -50,7 +41,7 @@ def index(project_id: int):
 @require_owner
 def add(project_id: int):
     """add a registered user to the project by username."""
-    project = _get_project_or_404(project_id)
+    project = MemberService.get_project(project_id)
     form = AddMemberForm()
     if not form.validate_on_submit():
         return _render_page(project, form)
@@ -64,10 +55,12 @@ def add(project_id: int):
 @members_bp.post("/<int:user_id>/remove")
 @require_owner
 def remove(project_id: int, user_id: int):
-    """remove a member from the project."""
-    project = _get_project_or_404(project_id)
+    """remove a member from the project; an unknown member falls through to a 404."""
+    project = MemberService.get_project(project_id)
+    if not RemoveMemberForm().validate_on_submit():
+        abort(400)
     try:
         MemberService.remove_member(current_user, project.id, user_id)
-    except (ValidationError, NotFoundError) as err:
+    except ValidationError as err:
         return _render_page(project, AddMemberForm(), error=str(err))
     return redirect(url_for("members.index", project_id=project.id))

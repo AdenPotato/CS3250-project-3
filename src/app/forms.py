@@ -97,3 +97,9 @@ class AddMemberForm(FlaskForm):
         ],
     )
     submit = SubmitField("Add member")
+
+
+class RemoveMemberForm(FlaskForm):
+    """a button-only form, so removing a member carries a csrf token (US4.3)."""
+
+    submit = SubmitField("Remove")
