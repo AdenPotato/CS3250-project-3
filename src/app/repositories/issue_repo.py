@@ -1,10 +1,11 @@
 """
 data access queries for issue records.
 
-Authors: Isabella Eaton, Juan De La Garza
+Authors: Isabella Eaton, Juan De La Garza, Aden Lytle
 """
 
-from ..models import Issue
+from ..extensions import db
+from ..models import Issue, ProjectMember, User
 
 
 class IssueRepository:
@@ -51,3 +52,35 @@ class IssueRepository:
     def get_in_project(project_id: int, issue_id: int):
         """return an issue only if it belongs to the project, otherwise none."""
         return Issue.query.filter_by(id=issue_id, project_id=project_id).first()
+
+    @staticmethod
+    def list_assignable_users(project_id: int):
+        """return the users who are members of the project, by username (US5.5)."""
+        return (
+            User.query.join(ProjectMember, ProjectMember.user_id == User.id)
+            .filter(ProjectMember.project_id == project_id)
+            .order_by(User.username.asc())
+            .all()
+        )
+
+    @staticmethod
+    def add(issue: Issue) -> Issue:
+        """stage a new issue and flush so it gets an id."""
+        db.session.add(issue)
+        db.session.flush()
+        return issue
+
+    @staticmethod
+    def delete(issue: Issue) -> None:
+        """stage the removal of an issue; its comments go with it."""
+        db.session.delete(issue)
+
+    @staticmethod
+    def commit() -> None:
+        """commit the current unit of work."""
+        db.session.commit()
+
+    @staticmethod
+    def rollback() -> None:
+        """discard the current unit of work after a failed write."""
+        db.session.rollback()
