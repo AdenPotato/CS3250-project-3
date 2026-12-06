@@ -1,14 +1,17 @@
 """
 application factory, user loader, error handlers and seed hook for taskboard.
 
-Authors: Isabella Eaton
+Authors: Isabella Eaton, Juan De La Garza
 """
 
 from flask import Flask
 from .config import Config
 from .extensions import csrf, db, login_manager
 from .models import User
-from .routes import main_bp, members_bp, projects_bp
+from .routes import main_bp, members_bp, projects_bp, sprints_bp
+from .routes import project_create_bp
+from .routes import auth_bp
+from .routes import board_bp
 from .seeds import seed_database
 from .services.errors import DomainError, ForbiddenError, NotFoundError, ValidationError
 
@@ -33,6 +36,10 @@ def create_app(config_class=Config) -> Flask:
     app.register_blueprint(main_bp)
     app.register_blueprint(projects_bp)
     app.register_blueprint(members_bp)
+    app.register_blueprint(sprints_bp)
+    app.register_blueprint(project_create_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(board_bp)
 
     @app.errorhandler(ForbiddenError)
     def handle_forbidden(err):

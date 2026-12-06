@@ -19,9 +19,7 @@ def dashboard():
     return render_template("dashboard.html", projects=projects)
 
 
-@main_bp.get("/login")
 @main_bp.get("/register")
-@main_bp.get("/logout")
 @main_bp.get("/my-work")
 def coming_soon():
     """render a stub coming-soon page for unimplemented top-level routes."""

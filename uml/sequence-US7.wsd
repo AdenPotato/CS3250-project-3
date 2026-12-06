@@ -1,0 +1,104 @@
+@startuml sequence-US7
+title US7 - plan and start a sprint
+
+actor "Project Owner" as Owner
+participant Browser
+participant "Flask Route" as Route
+participant "Sprint Service" as Service
+participant "Sprint Repository" as Repo
+database PostgreSQL as DB
+
+== Add backlog issues to a planned sprint ==
+
+Owner -> Browser : select backlog issues
+Browser -> Route : POST /projects/<key>/sprints/<id>/issues
+Route -> Service : require_owner(user, project)
+Service -> Repo : find_membership(user, project_id)
+Repo -> DB : SELECT project_member
+DB --> Repo : membership
+Repo --> Service : membership
+
+alt not the project owner
+  Service --> Route : raise PermissionDenied
+  Route --> Browser : 403 forbidden
+else owner
+  Route -> Service : add_issues(user, sprint_id, issue_ids)
+  Service -> Repo : get_sprint(sprint_id)
+  Repo -> DB : SELECT sprint
+  DB --> Repo : sprint
+  Repo --> Service : sprint
+
+  alt sprint is not planned
+    Service --> Route : raise ValidationError
+    Route --> Browser : error "sprint must be planned"
+  else sprint is planned
+    Service -> Repo : find_backlog_issues(project_id, issue_ids)
+    Repo -> DB : SELECT issue WHERE sprint_id IS NULL
+    DB --> Repo : issues
+    Repo --> Service : issues
+
+    alt any issue is not in the backlog
+      Service --> Route : raise ValidationError
+      Route --> Browser : error "issues must be in the backlog"
+    else all issues are in the backlog
+      Service -> Repo : assign_to_sprint(sprint, issues)
+      Repo -> DB : UPDATE issue SET sprint_id = :id
+      DB --> Repo : rows updated
+      Repo --> Service : assigned
+      Service -> Repo : total_points(sprint)
+      Repo -> DB : SELECT SUM(story_points)
+      DB --> Repo : total points
+      Repo --> Service : total points
+      Service --> Route : sprint with total points
+      Route --> Browser : 200 sprint page
+      Browser --> Owner : issues and total story points shown
+    end
+  end
+end
+
+== Start the sprint ==
+
+Owner -> Browser : click Start Sprint
+Browser -> Route : POST /projects/<key>/sprints/<id>/start
+Route -> Service : require_owner(user, project)
+Service -> Repo : find_membership(user, project_id)
+Repo -> DB : SELECT project_member
+DB --> Repo : membership
+Repo --> Service : membership
+
+alt not the project owner
+  Service --> Route : raise PermissionDenied
+  Route --> Browser : 403 forbidden
+else owner
+  Route -> Service : start_sprint(user, sprint_id)
+  Service -> Repo : get_sprint(sprint_id)
+  Repo -> DB : SELECT sprint
+  DB --> Repo : sprint
+  Repo --> Service : sprint
+
+  alt sprint is not planned
+    Service --> Route : raise ValidationError
+    Route --> Browser : error "sprint must be planned"
+  else sprint is planned
+    Service -> Repo : find_active(project_id)
+    Repo -> DB : SELECT sprint WHERE status = 'ACTIVE'
+    DB --> Repo : active sprint
+    Repo --> Service : active sprint
+
+    alt another sprint is already active
+      Service --> Route : raise ValidationError\n"another sprint is already active"
+      Route --> Browser : 200 sprint page with error
+      Browser --> Owner : "another sprint is already active"
+    else no sprint is active
+      Service -> Repo : set_status(sprint, ACTIVE)
+      Repo -> DB : UPDATE sprint SET status = 'ACTIVE'; COMMIT
+      DB --> Repo : row updated
+      Repo --> Service : sprint
+      Service --> Route : sprint
+      Route --> Browser : 302 redirect to sprint page
+      Browser --> Owner : status shown as Active
+    end
+  end
+end
+
+@enduml

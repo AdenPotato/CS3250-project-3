@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — TaskBoard{% endblock %}
+
+{% block content %}
+  <style>
+    .sprint-form, .sprint-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+    .sprint-form label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; }
+    .field-error, .flash-error { color: var(--destructive, var(--fg)); font-size: 0.875rem; }
+    .flash-success { color: var(--muted-fg); font-size: 0.875rem; }
+    .sprint-issues { margin: 0.75rem 0; padding-left: 1.25rem; }
+    .issue-picker ul { list-style: none; padding: 0; margin: 0.5rem 0; }
+  </style>
+
+  <h1>Sprints <span class="badge">{{ project.key }}</span></h1>
+
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="flash-{{ category }}" id="flash-{{ loop.index }}" role="status">{{ message }}</p>
+  {% endfor %}
+
+  <section class="card" id="create-sprint">
+    <h2>New sprint</h2>
+    <form method="post" action="{{ url_for('sprints.create', project_id=project.id) }}" class="sprint-form" novalidate>
+      {{ form.hidden_tag() }}
+      <label>{{ form.name.label.text }} {{ form.name(id="sprint-name") }}
+        {% for error in form.name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </label>
+      <label>{{ form.start_date.label.text }} {{ form.start_date(id="sprint-start") }}
+        {% for error in form.start_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </label>
+      <label>{{ form.end_date.label.text }} {{ form.end_date(id="sprint-end") }}
+        {% for error in form.end_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </label>
+      {{ form.submit(id="create-sprint-submit") }}
+    </form>
+  </section>
+
+  {% if sprints %}
+    {% for sprint in sprints %}
+      <article class="card" id="sprint-{{ sprint.id }}">
+        <div>
+          <strong>{{ sprint.name }}</strong>
+          <span class="badge" id="sprint-{{ sprint.id }}-status">{{ sprint.status }}</span>
+          <span id="sprint-{{ sprint.id }}-dates">{{ sprint.start_date }} to {{ sprint.end_date }}</span>
+        </div>
+        <p id="sprint-{{ sprint.id }}-points">Total story points: {{ total_points(sprint) }}</p>
+
+        {% if sprint.issues %}
+          <ul class="sprint-issues">
+            {% for issue in sprint.issues|sort(attribute="issue_number") %}
+              <li id="sprint-{{ sprint.id }}-issue-{{ issue.id }}">{{ issue.issue_key }} {{ issue.title }} ({{ issue.status }}, {{ issue.story_points if issue.story_points is not none else "-" }} pts)</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty-state">No issues in this sprint yet</p>
+        {% endif %}
+
+        <div class="sprint-actions">
+          {% if sprint.status == "Planned" %}
+            {% if unplanned %}
+              <form method="post" action="{{ url_for('sprints.add_issues', project_id=project.id, sprint_id=sprint.id) }}" class="issue-picker">
+                {{ add_form.hidden_tag() }}
+                {{ add_form.issue_ids(id="sprint-" ~ sprint.id ~ "-picker") }}
+                {{ add_form.submit(id="sprint-" ~ sprint.id ~ "-add") }}
+              </form>
+            {% endif %}
+            <form method="post" action="{{ url_for('sprints.start', project_id=project.id, sprint_id=sprint.id) }}">
+              {{ action_form.hidden_tag() }}
+              <button type="submit" id="sprint-{{ sprint.id }}-start">Start sprint</button>
+            </form>
+          {% elif sprint.status == "Active" %}
+            <form method="post" action="{{ url_for('sprints.complete', project_id=project.id, sprint_id=sprint.id) }}">
+              {{ action_form.hidden_tag() }}
+              <button type="submit" id="sprint-{{ sprint.id }}-complete">Complete sprint</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  {% else %}
+    <div class="card empty-state"><p>No sprints yet</p></div>
+  {% endif %}
+{% endblock %}

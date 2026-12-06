@@ -3,6 +3,7 @@
 
 {% block content %}
   <h1>My Projects</h1>
+  <p><a href="{{ url_for('project_create.new') }}" id="new-project-link">New project</a></p>
   {% if projects %}
     {% for project in projects %}
       <article class="card">
