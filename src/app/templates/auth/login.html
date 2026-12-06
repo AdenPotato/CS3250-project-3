@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - TaskBoard{% endblock %}
+
+{% block content %}
+  <style>
+    .auth-card { max-width: 24rem; margin: 2rem auto; }
+    .auth-form { display: flex; flex-direction: column; gap: 0.75rem; }
+    .auth-form label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; }
+    .auth-form input[type="text"], .auth-form input[type="password"] {
+      padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius);
+      background-color: var(--bg); color: var(--fg); font: inherit;
+    }
+    .auth-form input[type="submit"] {
+      padding: 0.5rem 0.75rem; border: 1px solid var(--primary); border-radius: var(--radius);
+      background-color: var(--primary); color: var(--primary-fg); font: inherit; cursor: pointer;
+    }
+    .auth-error { color: var(--fg); font-weight: 600; font-size: 0.875rem; }
+    .auth-flash, .field-error { color: var(--muted-fg); font-size: 0.875rem; }
+  </style>
+
+  <section class="card auth-card">
+    <h1>Log in</h1>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="auth-flash" id="flash-{{ loop.index }}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    {% if error %}
+      <p class="auth-error" id="login-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('auth.login') }}" class="auth-form" novalidate>
+      {{ form.hidden_tag() }}
+      <label>{{ form.username.label.text }} {{ form.username(id="login-username", autocomplete="username") }}
+        {% for message in form.username.errors %}<span class="field-error">{{ message }}</span>{% endfor %}
+      </label>
+      <label>{{ form.password.label.text }} {{ form.password(id="login-password", autocomplete="current-password") }}
+        {% for message in form.password.errors %}<span class="field-error">{{ message }}</span>{% endfor %}
+      </label>
+      {{ form.submit(id="login-submit") }}
+    </form>
+  </section>
+{% endblock %}

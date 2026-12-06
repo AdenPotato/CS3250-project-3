@@ -17,9 +17,12 @@
         <a href="/projects/1/sprints">Sprints</a>
         <a href="/projects/1/members">Members</a>
         <a href="/projects/1/search">Search</a>
-        <a href="/login">Log in</a>
-        <a href="/register">Register</a>
-        <a href="/logout">Log out</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('auth.logout') }}" id="nav-logout">Log out</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" id="nav-login">Log in</a>
+          <a href="/register">Register</a>
+        {% endif %}
       </nav>
     </header>
     <main class="container">
