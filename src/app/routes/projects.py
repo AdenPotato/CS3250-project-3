@@ -1,7 +1,7 @@
 """
 project-scoped stub routes guarded by shared member and owner checks.
 
-Authors: Isabella Eaton, Juan De La Garza
+Authors: Isabella Eaton, Juan De La Garza, Aden Lytle
 """
 
 from flask import Blueprint, render_template, request
@@ -11,7 +11,6 @@ from ..repositories import ProjectRepository
 projects_bp = Blueprint("projects", __name__, url_prefix="/projects/<int:project_id>")
 
 
-@projects_bp.get("/backlog")
 @projects_bp.get("/search")
 @require_member
 def member_coming_soon(project_id: int):
