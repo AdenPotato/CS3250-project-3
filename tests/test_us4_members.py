@@ -1,7 +1,7 @@
 """
 acceptance and service tests for managing project members (US4).
 
-Authors: bessarabian
+Authors: bessarabian, Aden Lytle
 """
 
 import re
@@ -57,7 +57,7 @@ def test_us4_1_owner_adds_registered_user_by_username(app, auth_client):
     )
 
     assert response.status_code == 200
-    assert b"jordan" in response.data
+    assert b'data-username="jordan"' in response.data
     with app.app_context():
         membership = ProjectMember.query.filter_by(
             project_id=pid, user_id=jordan_id
@@ -82,7 +82,7 @@ def test_us4_2_unknown_username_shows_distinct_error_and_keeps_list(app, auth_cl
     )
 
     assert response.status_code == 200
-    assert b"No user with that username" in response.data
+    assert b"No registered user named &#34;missing-user&#34;" in response.data
     assert membership_count(app, pid) == before
     with app.app_context():
         assert User.query.filter_by(username="missing-user").first() is None
@@ -101,7 +101,7 @@ def test_us4_2_duplicate_username_shows_distinct_error_and_keeps_list(app, auth_
     )
 
     assert response.status_code == 200
-    assert b"That user is already a member" in response.data
+    assert b"&#34;sam&#34; is already a member of this project" in response.data
     assert membership_count(app, pid) == before
 
 
@@ -117,7 +117,7 @@ def test_us4_3_owner_removes_member_and_dashboard_hides_project(app, auth_client
     )
 
     assert response.status_code == 200
-    assert b"sam" not in response.data
+    assert b'data-username="sam"' not in response.data
     with app.app_context():
         assert (
             ProjectMember.query.filter_by(project_id=pid, user_id=sam_id).first()
@@ -209,3 +209,29 @@ def test_us4_4_member_service_enforces_owner_only_access(app):
             MemberService.add_member(member, project.id, "jordan")
         with pytest.raises(ForbiddenError):
             MemberService.remove_member(member, project.id, owner.id)
+
+
+def test_us4_3_removing_a_non_member_is_not_found(app, auth_client):
+    """US4.3 removing a user who is not in the project is a 404 and changes nothing."""
+    pid = project_id(app)
+    jordan_id = user_id(app, "jordan")
+    before = membership_count(app, pid)
+
+    response = auth_client("alex").post(f"/projects/{pid}/members/{jordan_id}/remove")
+
+    assert response.status_code == 404
+    assert membership_count(app, pid) == before
+
+
+def test_us4_3_owner_cannot_be_removed(app, auth_client):
+    """US4.3 the owner's own membership cannot be removed, so the project keeps an owner."""
+    pid = project_id(app)
+    alex_id = user_id(app, "alex")
+    before = membership_count(app, pid)
+
+    response = auth_client("alex").post(
+        f"/projects/{pid}/members/{alex_id}/remove", follow_redirects=True
+    )
+
+    assert b"The project owner cannot be removed" in response.data
+    assert membership_count(app, pid) == before
