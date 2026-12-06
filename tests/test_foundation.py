@@ -1,7 +1,7 @@
 """
 foundation tests for seed data, dashboard views, role authorization and stub routes.
 
-Authors: Isabella Eaton, Juan De La Garza
+Authors: Isabella Eaton, Juan De La Garza, Aden Lytle
 """
 
 from app.models import Issue, Project, Sprint, User
@@ -56,7 +56,7 @@ def test_member_denied_403_on_owner_routes(auth_client):
 def test_coming_soon_pages(auth_client):
     """verify stub coming-soon routes respond with 200."""
     c = auth_client("alex")
-    for path in ("/register", "/my-work"):
+    for path in ("/my-work",):
         resp = c.get(path)
         assert resp.status_code == 200
         assert b"Coming soon" in resp.data
