@@ -38,3 +38,16 @@ class IssueRepository:
             .order_by(Issue.issue_number.asc())
             .all()
         )
+
+    @staticmethod
+    def list_for_board(project_id: int, sprint_id=None):
+        """return the issues the board shows: one sprint's issues, or all when sprint_id is none."""
+        query = Issue.query.filter_by(project_id=project_id)
+        if sprint_id is not None:
+            query = query.filter_by(sprint_id=sprint_id)
+        return query.order_by(Issue.issue_number.asc()).all()
+
+    @staticmethod
+    def get_in_project(project_id: int, issue_id: int):
+        """return an issue only if it belongs to the project, otherwise none."""
+        return Issue.query.filter_by(id=issue_id, project_id=project_id).first()

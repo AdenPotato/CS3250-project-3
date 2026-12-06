@@ -5,9 +5,18 @@ Authors: Juan De La Garza, Aden Lytle
 """
 
 from flask_wtf import FlaskForm
-from wtforms import DateField, PasswordField, SelectMultipleField, StringField, SubmitField
+from wtforms import (
+    DateField,
+    PasswordField,
+    SelectField,
+    SelectMultipleField,
+    StringField,
+    SubmitField,
+)
 from wtforms.validators import DataRequired, Length, Regexp, ValidationError
 from wtforms.widgets import CheckboxInput, ListWidget
+
+from .models import ISSUE_STATUSES
 
 
 class SprintForm(FlaskForm):
@@ -68,3 +77,10 @@ class LoginForm(FlaskForm):
     username = StringField("Username", validators=[DataRequired(), Length(max=80)])
     password = PasswordField("Password", validators=[DataRequired()])
     submit = SubmitField("Log in")
+
+
+class StatusForm(FlaskForm):
+    """change an issue's status from its board card (US6.3)."""
+
+    status = SelectField("Status", choices=list(ISSUE_STATUSES))
+    submit = SubmitField("Move")
