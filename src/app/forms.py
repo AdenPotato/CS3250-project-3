@@ -1,7 +1,7 @@
 """
 flask-wtf forms for user input, with validators that mirror the acceptance criteria.
 
-Authors: Juan De La Garza, Aden Lytle
+Authors: Juan De La Garza, Aden Lytle, bessarabian
 """
 
 from flask_wtf import FlaskForm
@@ -149,3 +149,22 @@ class ConfirmForm(FlaskForm):
     """a button-only form that confirms a destructive action, such as a delete."""
 
     submit = SubmitField("Delete")
+
+
+class AddMemberForm(FlaskForm):
+    """add a registered user to a project by username (US4.1)."""
+
+    username = StringField(
+        "Username",
+        validators=[
+            DataRequired(message="Enter a username"),
+            Length(max=80, message="Username is too long"),
+        ],
+    )
+    submit = SubmitField("Add member")
+
+
+class RemoveMemberForm(FlaskForm):
+    """a button-only form, so removing a member carries a csrf token (US4.3)."""
+
+    submit = SubmitField("Remove")
