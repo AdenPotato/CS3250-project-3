@@ -5,7 +5,7 @@ Authors: Juan De La Garza
 """
 
 from flask_wtf import FlaskForm
-from wtforms import DateField, SelectMultipleField, StringField, SubmitField
+from wtforms import DateField, PasswordField, SelectMultipleField, StringField, SubmitField
 from wtforms.validators import DataRequired, Length, ValidationError
 from wtforms.widgets import CheckboxInput, ListWidget
 
@@ -40,3 +40,11 @@ class SprintActionForm(FlaskForm):
     """a button-only form, so start and complete carry a csrf token."""
 
     submit = SubmitField("Go")
+
+
+class LoginForm(FlaskForm):
+    """log in with a username and password (US2.1, US2.2)."""
+
+    username = StringField("Username", validators=[DataRequired(), Length(max=80)])
+    password = PasswordField("Password", validators=[DataRequired()])
+    submit = SubmitField("Log in")
