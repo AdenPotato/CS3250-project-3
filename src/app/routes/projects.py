@@ -11,7 +11,6 @@ from ..repositories import ProjectRepository
 projects_bp = Blueprint("projects", __name__, url_prefix="/projects/<int:project_id>")
 
 
-@projects_bp.get("/board")
 @projects_bp.get("/backlog")
 @projects_bp.get("/search")
 @require_member
