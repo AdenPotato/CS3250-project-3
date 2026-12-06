@@ -1,12 +1,12 @@
 """
 flask-wtf forms for user input, with validators that mirror the acceptance criteria.
 
-Authors: Juan De La Garza
+Authors: Juan De La Garza, Aden Lytle
 """
 
 from flask_wtf import FlaskForm
 from wtforms import DateField, PasswordField, SelectMultipleField, StringField, SubmitField
-from wtforms.validators import DataRequired, Length, ValidationError
+from wtforms.validators import DataRequired, Length, Regexp, ValidationError
 from wtforms.widgets import CheckboxInput, ListWidget
 
 
@@ -40,6 +40,26 @@ class SprintActionForm(FlaskForm):
     """a button-only form, so start and complete carry a csrf token."""
 
     submit = SubmitField("Go")
+
+
+class ProjectForm(FlaskForm):
+    """create a project with a name and a key of 2-6 uppercase letters (US3)."""
+
+    name = StringField(
+        "Name",
+        validators=[
+            DataRequired(message="project name is required"),
+            Length(max=120, message="project name must be at most 120 characters"),
+        ],
+    )
+    key = StringField(
+        "Key",
+        validators=[
+            DataRequired(message="key must be 2-6 uppercase letters"),
+            Regexp(r"^[A-Z]{2,6}$", message="key must be 2-6 uppercase letters"),
+        ],
+    )
+    submit = SubmitField("Create project")
 
 
 class LoginForm(FlaskForm):

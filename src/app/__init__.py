@@ -9,6 +9,7 @@ from .config import Config
 from .extensions import csrf, db, login_manager
 from .models import User
 from .routes import main_bp, projects_bp, sprints_bp
+from .routes import project_create_bp
 from .routes import auth_bp
 from .seeds import seed_database
 from .services.errors import DomainError, ForbiddenError, NotFoundError, ValidationError
@@ -34,6 +35,7 @@ def create_app(config_class=Config) -> Flask:
     app.register_blueprint(main_bp)
     app.register_blueprint(projects_bp)
     app.register_blueprint(sprints_bp)
+    app.register_blueprint(project_create_bp)
     app.register_blueprint(auth_bp)
 
     @app.errorhandler(ForbiddenError)

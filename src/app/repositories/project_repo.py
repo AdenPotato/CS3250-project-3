@@ -1,11 +1,11 @@
 """
 data access queries for project records and memberships.
 
-Authors: Isabella Eaton, Juan De La Garza
+Authors: Isabella Eaton, Juan De La Garza, Aden Lytle
 """
 
 from ..extensions import db
-from ..models import Project, ProjectMember
+from ..models import ROLE_OWNER, Project, ProjectMember
 
 
 class ProjectRepository:
@@ -38,3 +38,27 @@ class ProjectRepository:
     def get_membership(project_id: int, user_id: int):
         """return the user's membership row in the project, or none."""
         return ProjectMember.query.filter_by(project_id=project_id, user_id=user_id).first()
+
+    @staticmethod
+    def key_exists(key: str) -> bool:
+        """return true if any project already uses the given key."""
+        return Project.query.filter_by(key=key).first() is not None
+
+    @staticmethod
+    def add_with_owner(name: str, key: str, owner_id: int) -> Project:
+        """stage a new project and its owner membership in the current transaction."""
+        project = Project(name=name, key=key)
+        db.session.add(project)
+        db.session.flush()
+        db.session.add(ProjectMember(project_id=project.id, user_id=owner_id, role=ROLE_OWNER))
+        return project
+
+    @staticmethod
+    def commit() -> None:
+        """commit the current unit of work."""
+        db.session.commit()
+
+    @staticmethod
+    def rollback() -> None:
+        """discard the current unit of work."""
+        db.session.rollback()
