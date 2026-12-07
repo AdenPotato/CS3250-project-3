@@ -250,6 +250,8 @@ Burndown chart (ideal and actual lines, sprint dates on the x-axis, remaining st
 
 ![Burndown chart](burndown.png)
 
+Data: [burndown.xlsx](burndown.xlsx). Sprint 1 ran Nov 23-29 and Sprint 2 Nov 30-Dec 6. A story counts as done on the day its pull request merged into `dev`; the ideal line burns the 36 points evenly over both sprints.
+
 # Testing
 
 - **White-box test:** `tests/test_us7_sprints.py::test_white_box_us7_4_complete_returns_unfinished_issues`
