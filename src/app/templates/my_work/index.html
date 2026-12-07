@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — TaskBoard{% endblock %}
+
+{% block content %}
+  <style>
+    .my-work-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .my-work-table th, .my-work-table td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); }
+    .my-work-table th { color: var(--muted-fg); font-weight: 500; }
+  </style>
+
+  <h1>My Work</h1>
+
+  {% if issues %}
+    <section class="card">
+      <table class="my-work-table" id="my-work">
+        <thead>
+          <tr>
+            <th>Project</th><th>Key</th><th>Title</th><th>Status</th><th>Priority</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in issues %}
+            <tr id="issue-{{ issue.id }}">
+              <td class="issue-project">{{ issue.project.name }}</td>
+              <td class="issue-key">{{ issue.issue_key }}</td>
+              <td class="issue-title">{{ issue.title }}</td>
+              <td class="issue-status">{{ issue.status }}</td>
+              <td class="issue-priority">{{ issue.priority }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% else %}
+    <div class="card empty-state" id="my-work-empty"><p>{{ nothing_assigned }}</p></div>
+  {% endif %}
+{% endblock %}
