@@ -171,6 +171,19 @@ body {
   color: var(--muted-fg);
 }
 
+/* per-project page links on dashboard cards */
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.nav-project {
+  align-self: center;
+}
+
 .empty-state {
   text-align: center;
   color: var(--muted-fg);

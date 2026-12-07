@@ -14,6 +14,13 @@
         {% if project.description %}
           <p>{{ project.description }}</p>
         {% endif %}
+        <nav class="project-links" aria-label="{{ project.name }} pages">
+          <a href="{{ url_for('board.index', project_id=project.id) }}" id="project-{{ project.id }}-board">Board</a>
+          <a href="{{ url_for('issues.backlog', project_id=project.id) }}" id="project-{{ project.id }}-backlog">Backlog</a>
+          <a href="{{ url_for('sprints.index', project_id=project.id) }}" id="project-{{ project.id }}-sprints">Sprints</a>
+          <a href="{{ url_for('members.index', project_id=project.id) }}" id="project-{{ project.id }}-members">Members</a>
+          <a href="{{ url_for('search.index', project_id=project.id) }}" id="project-{{ project.id }}-search">Search</a>
+        </nav>
       </article>
     {% endfor %}
   {% else %}
