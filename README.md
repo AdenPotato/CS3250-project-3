@@ -205,7 +205,7 @@ No story depends on another; every story depends only on the Sprint 1 foundation
 
 # Sprint Planning
 
-Sprint 0 covers planning only: product vision, user stories, estimates, backlog prioritization, UML diagrams, repository setup and the development environment. No implementation is scheduled in Sprint 0. Sprints 1-3 are one week each and end in a tagged release (v1, v2, v3).
+Sprint 0 covers planning only: product vision, user stories, estimates, backlog prioritization, UML diagrams, repository setup and the development environment. No implementation is scheduled in Sprint 0. The plan below allowed for three one-week sprints, the third optional; the team ran two (see Actual below).
 
 ```
 Team capacity (story points per sprint): 18 story points
@@ -223,6 +223,8 @@ Justification (one or two sentences: team size, hours available, course load): W
 Planned burndown (points remaining): start 36, after Sprint 1 18, after Sprint 2 5, after Sprint 3 0.
 
 Every story depends only on the Sprint 1 foundation, which is built first. All required stories (28 points) are planned in Sprints 1 and 2. US7 is ranked last by priority score but was planned into Sprint 1 because its owner started it alongside the foundation; US5 and US6 move to Sprint 2 to keep Sprint 1 within capacity.
+
+**Actual:** the team ran two one-week sprints - Sprint 1 (Nov 23-29) and Sprint 2 (Nov 30-Dec 6) - and the optional Sprint 3 was not needed. No story was merged by the end of Sprint 1, so its stories carried into Sprint 2; by the end of Sprint 2 every story was done, including US8 and US9 from the planned Sprint 3 (36 of 36 points). Actual burndown (points remaining): start 36, after Sprint 1 36, after Sprint 2 0. The sprint records are in [scrum/sprint_1](scrum/sprint_1) and [scrum/sprint_2](scrum/sprint_2), and the day-by-day chart is under [Development Process](#development-process).
 
 # Sequence Diagram
 
@@ -262,7 +264,7 @@ Data: [burndown.xlsx](burndown.xlsx). Sprint 1 ran Nov 23-29 and Sprint 2 Nov 30
   - *Purpose:* check US7.3 only from its acceptance criterion and the HTTP interface, with no knowledge of how the one-active-sprint rule is coded: post the forms a user would post and read the page that comes back.
   - *Functionality tested:* US7.3, starting a sprint while another is active. Signed in as the owner through the Flask test client, the test creates Sprint 2, starts the seeded Sprint 1, then tries to start Sprint 2.
   - *Outcome:* passed. The page shows "another sprint is already active" and Sprint 2 is still Planned.
-- **Coverage:** generated with Python's `coverage` tool into [htmlcov/](htmlcov/index.html), measuring `src/app` with branch coverage (settings in `.coveragerc`). Overall coverage: **93%** (1090 statements, 154 branches) across 125 passing tests.
+- **Coverage:** generated with Python's `coverage` tool into [htmlcov/](htmlcov/index.html), measuring `src/app` with branch coverage (settings in `.coveragerc`). Overall coverage: **94%** (1210 statements, 176 branches) across 184 passing tests.
 
 Neither the white-box nor the black-box test targets registration or authentication.
 
