@@ -1,7 +1,7 @@
 """
-top-level routes for the dashboard, registration, and stub coming-soon pages.
+top-level routes for the dashboard, registration.
 
-Authors: Isabella Eaton
+Authors: Isabella Eaton, Aden Lytle
 """
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
@@ -50,9 +50,3 @@ def register():
         form_data=form_data,
         field_errors=field_errors,
     )
-
-
-@main_bp.get("/my-work")
-def coming_soon():
-    """render a stub coming-soon page for unimplemented top-level routes."""
-    return render_template("coming_soon.html", route_path=request.path)

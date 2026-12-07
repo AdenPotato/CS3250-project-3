@@ -53,10 +53,10 @@ def test_member_denied_403_on_owner_routes(auth_client):
     assert c.get("/projects/1/sprints").status_code == 403
 
 
-def test_coming_soon_pages(auth_client):
-    """verify stub coming-soon routes respond with 200."""
+def test_top_level_nav_pages_are_real(auth_client):
+    """verify the top-level navigation pages respond with 200 and are no longer stubs."""
     c = auth_client("alex")
-    for path in ("/my-work",):
+    for path in ("/", "/my-work"):
         resp = c.get(path)
         assert resp.status_code == 200
-        assert b"Coming soon" in resp.data
+        assert b"Coming soon" not in resp.data
