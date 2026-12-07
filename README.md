@@ -262,7 +262,7 @@ Data: [burndown.xlsx](burndown.xlsx). Sprint 1 ran Nov 23-29 and Sprint 2 Nov 30
   - *Purpose:* check US7.3 only from its acceptance criterion and the HTTP interface, with no knowledge of how the one-active-sprint rule is coded: post the forms a user would post and read the page that comes back.
   - *Functionality tested:* US7.3, starting a sprint while another is active. Signed in as the owner through the Flask test client, the test creates Sprint 2, starts the seeded Sprint 1, then tries to start Sprint 2.
   - *Outcome:* passed. The page shows "another sprint is already active" and Sprint 2 is still Planned.
-- **Coverage:** generated with Python's `coverage` tool into [htmlcov/](htmlcov/index.html), measuring `src/app` with branch coverage (settings in `.coveragerc`). Overall coverage: **93%** (1043 statements, 148 branches) across 120 passing tests.
+- **Coverage:** generated with Python's `coverage` tool into [htmlcov/](htmlcov/index.html), measuring `src/app` with branch coverage (settings in `.coveragerc`). Overall coverage: **93%** (1090 statements, 154 branches) across 125 passing tests.
 
 Neither the white-box nor the black-box test targets registration or authentication.
 
