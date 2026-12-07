@@ -13,6 +13,7 @@ from .routes import project_create_bp
 from .routes import auth_bp
 from .routes import board_bp
 from .routes import issues_bp
+from .routes.comments import comments_bp
 from .seeds import seed_database
 from .services.errors import DomainError, ForbiddenError, NotFoundError, ValidationError
 
@@ -42,6 +43,7 @@ def create_app(config_class=Config) -> Flask:
     app.register_blueprint(auth_bp)
     app.register_blueprint(board_bp)
     app.register_blueprint(issues_bp)
+    app.register_blueprint(comments_bp)
 
     @app.errorhandler(ForbiddenError)
     def handle_forbidden(err):
