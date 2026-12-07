@@ -168,3 +168,45 @@ class RemoveMemberForm(FlaskForm):
     """a button-only form, so removing a member carries a csrf token (US4.3)."""
 
     submit = SubmitField("Remove")
+
+
+def any_choice(label: str, values) -> list:
+    """return an "any" choice followed by one choice per allowed value."""
+    return [("", label)] + [(value, value.capitalize()) for value in values]
+
+
+class SearchForm(FlaskForm):
+    """filter a project's issues by assignee, type, priority and status (US9.1, US9.2).
+
+    it is sent by get so a search can be bookmarked, so it carries no csrf token. the
+    route fills assignee_id.choices with the project's members only.
+    """
+
+    class Meta:
+        """searching changes nothing, so the get form needs no csrf token."""
+
+        csrf = False
+
+    assignee_id = SelectField("Assignee", coerce=optional_int, validate_choice=False)
+    issue_type = SelectField(
+        "Type", choices=any_choice("Any type", ISSUE_TYPES), default=""
+    )
+    priority = SelectField(
+        "Priority", choices=any_choice("Any priority", PRIORITIES), default=""
+    )
+    status = SelectField(
+        "Status",
+        choices=[("", "Any status")] + [(value, value) for value in ISSUE_STATUSES],
+        default="",
+    )
+
+    def validate_assignee_id(self, field):
+        """accept any assignee, unassigned, or a user id; the service checks membership."""
+        if field.data is not None and not isinstance(field.data, int):
+            raise ValidationError("choose an assignee from the list")
+
+    def set_assignees(self, users) -> None:
+        """offer any, unassigned and the given users as the assignee choices."""
+        self.assignee_id.choices = [("", "Any assignee"), (UNASSIGNED, "Unassigned")] + [
+            (user.id, user.username) for user in users
+        ]
