@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — TaskBoard{% endblock %}
+
+{% block content %}
+  <style>
+    .project-form { display: flex; flex-direction: column; gap: 1rem; max-width: 28rem; }
+    .project-form label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; }
+    .project-form input[type="text"] {
+      padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--fg); font: inherit;
+    }
+    .project-form .hint { color: var(--muted-fg); font-size: 0.75rem; }
+    .field-error { color: var(--destructive, var(--fg)); font-size: 0.875rem; }
+    .project-form input[type="submit"] {
+      align-self: flex-start; padding: 0.5rem 1rem; border: 1px solid var(--primary);
+      border-radius: var(--radius); background: var(--primary); color: var(--primary-fg);
+      font: inherit; cursor: pointer;
+    }
+  </style>
+
+  <h1>New project</h1>
+
+  <section class="card">
+    <form method="post" action="{{ url_for('project_create.new') }}" class="project-form" novalidate>
+      {{ form.hidden_tag() }}
+      <label for="project-name">{{ form.name.label.text }}
+        {{ form.name(id="project-name", autofocus=true) }}
+        {% for error in form.name.errors %}<span class="field-error" id="project-name-error">{{ error }}</span>{% endfor %}
+      </label>
+      <label for="project-key">{{ form.key.label.text }}
+        {{ form.key(id="project-key", maxlength=6) }}
+        <span class="hint">2-6 uppercase letters, for example WEB</span>
+        {% for error in form.key.errors %}<span class="field-error" id="project-key-error">{{ error }}</span>{% endfor %}
+      </label>
+      {{ form.submit(id="create-project-submit") }}
+    </form>
+  </section>
+{% endblock %}

@@ -38,3 +38,8 @@ instance/
 # OS
 .DS_Store
 Thumbs.db
+
+# Claude Code - agent worktrees and personal settings.
+# settings.json, agents/ and skills/ are shared and stay committed.
+.claude/worktrees/
+.claude/settings.local.json

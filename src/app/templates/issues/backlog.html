@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — TaskBoard{% endblock %}
+
+{% block content %}
+  <style>
+    .backlog-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .backlog-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .backlog-table th, .backlog-table td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); }
+    .backlog-table th { color: var(--muted-fg); font-weight: 500; }
+    .row-actions { display: flex; gap: 0.75rem; }
+    .row-actions a, .backlog-header a { color: var(--fg); }
+    .flash-success { color: var(--muted-fg); font-size: 0.875rem; }
+    .flash-error { color: var(--destructive, var(--fg)); font-size: 0.875rem; }
+  </style>
+
+  <div class="backlog-header">
+    <h1>Backlog <span class="badge">{{ project.key }}</span></h1>
+    <a href="{{ url_for('issues.create', project_id=project.id) }}" id="new-issue">New issue</a>
+  </div>
+
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="flash-{{ category }}" role="status">{{ message }}</p>
+  {% endfor %}
+
+  {% if issues %}
+    <section class="card">
+      <table class="backlog-table" id="backlog">
+        <thead>
+          <tr>
+            <th>Key</th><th>Title</th><th>Type</th><th>Priority</th>
+            <th>Status</th><th>Points</th><th>Assignee</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in issues %}
+            <tr id="issue-{{ issue.id }}">
+              <td class="issue-key">{{ issue.issue_key }}</td>
+              <td class="issue-title">{{ issue.title }}</td>
+              <td class="issue-type">{{ issue.issue_type }}</td>
+              <td class="issue-priority">{{ issue.priority }}</td>
+              <td class="issue-status">{{ issue.status }}</td>
+              <td class="issue-points">{{ issue.story_points if issue.story_points is not none else "-" }}</td>
+              <td class="issue-assignee">{{ issue.assignee.username if issue.assignee else "Unassigned" }}</td>
+              <td class="row-actions">
+                <a href="{{ url_for('comments.index', project_id=project.id, issue_id=issue.id) }}">Comments</a>
+                <a href="{{ url_for('issues.edit', project_id=project.id, issue_id=issue.id) }}" id="edit-{{ issue.id }}">Edit</a>
+                <a href="{{ url_for('issues.delete', project_id=project.id, issue_id=issue.id) }}" id="delete-{{ issue.id }}">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% else %}
+    <div class="card empty-state" id="backlog-empty"><p>The backlog is empty</p></div>
+  {% endif %}
+{% endblock %}

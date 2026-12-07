@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — TaskBoard{% endblock %}
+
+{% block content %}
+  <style>
+    .board-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: start; }
+    .board-column h2 { font-size: 1rem; margin: 0 0 0.75rem; }
+    .issue-card { margin-bottom: 0.75rem; }
+    .issue-card .meta { color: var(--muted-fg); font-size: 0.875rem; margin: 0.25rem 0 0.5rem; }
+    .issue-card form { display: flex; gap: 0.5rem; align-items: center; }
+    .flash-error { color: var(--destructive, var(--fg)); font-size: 0.875rem; }
+    @media (max-width: 720px) { .board-columns { grid-template-columns: 1fr; } }
+  </style>
+
+  <h1 id="board-heading">{{ board.heading }} <span class="badge">{{ project.key }}</span></h1>
+
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="flash-{{ category }}" role="status">{{ message }}</p>
+  {% endfor %}
+
+  {% if board.is_empty %}
+    <div class="card empty-state" id="board-empty"><p>{{ no_issues }}</p></div>
+  {% else %}
+    <div class="board-columns">
+      {% for status, issues in board.columns.items() %}
+        <section class="board-column" id="column-{{ status|lower|replace(' ', '-') }}" aria-label="{{ status }}">
+          <h2>{{ status }} <span class="badge">{{ issues|length }}</span></h2>
+          {% for issue in issues %}
+            <article class="card issue-card" id="issue-{{ issue.id }}">
+              <strong class="issue-key">{{ issue.issue_key }}</strong> <span class="issue-title">{{ issue.title }}</span>
+              <p class="meta">
+                <a href="{{ url_for('comments.index', project_id=project.id, issue_id=issue.id) }}">Comments</a>
+                <span class="issue-assignee">{{ issue.assignee.username if issue.assignee else "Unassigned" }}</span>
+                · <span class="issue-points">{{ issue.story_points if issue.story_points is not none else "-" }} pts</span>
+              </p>
+              <form method="post" action="{{ url_for('board.change_status', project_id=project.id, issue_id=issue.id) }}">
+                {{ status_form.hidden_tag() }}
+                <select name="status" id="status-{{ issue.id }}" aria-label="Status for {{ issue.issue_key }}">
+                  {% for value in status_form.status.choices %}
+                    <option value="{{ value }}" {% if value == issue.status %}selected{% endif %}>{{ value }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" id="move-{{ issue.id }}">Move</button>
+              </form>
+            </article>
+          {% endfor %}
+        </section>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

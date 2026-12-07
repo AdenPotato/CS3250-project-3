@@ -1,12 +1,108 @@
 @startuml class
+' taskboard model classes only - no routes, services, repositories or forms.
+' matches src/app/models.py (issue #16).
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+title TaskBoard - Model Classes
 
 class User {
-    email
-    name
-    creation_date
-    role
-    password
-    active
+  +id : Integer <<PK>>
+  +username : String(80) <<unique>>
+  +email : String(120) <<unique>>
+  +password_hash : String(255)
+  +created_at : DateTime {tz}
+  --
+  +set_password(raw_password : str)
+  +check_password(raw_password : str) : bool
 }
 
+class Project {
+  +id : Integer <<PK>>
+  +name : String(120)
+  +key : String(6) <<unique>> {2-6 uppercase letters}
+  +description : Text = ""
+  +next_issue_number : Integer = 1
+  +created_at : DateTime {tz}
+  --
+  +allocate_issue_number() : int
+}
+
+class ProjectMember {
+  +id : Integer <<PK>>
+  +project_id : Integer <<FK>>
+  +user_id : Integer <<FK>>
+  +role : String(20) = "member" {owner | member}
+  +joined_at : DateTime {tz}
+  --
+  <<unique>> (project_id, user_id)
+}
+
+class Issue {
+  +id : Integer <<PK>>
+  +project_id : Integer <<FK>>
+  +sprint_id : Integer <<FK>> [0..1]
+  +assignee_id : Integer <<FK>> [0..1]
+  +issue_number : Integer
+  +title : String(200)
+  +description : Text = ""
+  +issue_type : String(20) = "task" {story | bug | task}
+  +priority : String(20) = "medium" {low | medium | high}
+  +status : String(20) = "To Do" {To Do | In Progress | Done}
+  +story_points : Integer [0..1] {1, 2, 3, 5, 8, 13}
+  +created_at : DateTime {tz}
+  --
+  <<unique>> (project_id, issue_number)
+  +issue_key : String <<property>>
+}
+
+class Sprint {
+  +id : Integer <<PK>>
+  +project_id : Integer <<FK>>
+  {field} +name : String(100)
+  {field} +status : String(20) = "Planned" {Planned | Active | Completed}
+  +start_date : Date
+  +end_date : Date {end_date > start_date}
+}
+
+class Comment {
+  +id : Integer <<PK>>
+  +issue_id : Integer <<FK>>
+  +author_id : Integer <<FK>>
+  +body : Text
+  +created_at : DateTime {tz}
+}
+
+' a user joins many projects; each project has one owner row in project_members
+User "1" *-- "0..*" ProjectMember : memberships >
+Project "1" *-- "1..*" ProjectMember : members >
+
+' a project owns its issues and sprints; deleting it removes them
+Project "1" *-- "0..*" Issue : issues >
+Project "1" *-- "0..*" Sprint : sprints >
+
+' an issue is in at most one sprint; no sprint means it is in the backlog
+Sprint "0..1" o-- "0..*" Issue : issues >
+
+' the assignee must be a member of the issue's project (US5.5)
+User "0..1" -- "0..*" Issue : assigned_issues >
+
+' comments belong to an issue and are written by a user (US8)
+Issue "1" *-- "0..*" Comment : comments >
+User "1" *-- "0..*" Comment : comments >
+
+note bottom of Issue
+  issue_key = project.key + "-" + issue_number, e.g. WEB-3.
+  issue_number comes from Project.allocate_issue_number()
+  in the same transaction as the insert.
+  sprint_id NULL = issue is in the backlog.
+  Deleting an issue deletes its comments.
+end note
+
+note bottom of Sprint
+  At most one Active sprint per project
+  (partial unique index uq_one_active_sprint).
+end note
 @enduml

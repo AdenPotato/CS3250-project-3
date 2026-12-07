@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — TaskBoard{% endblock %}
+
+{% block content %}
+  {% macro field_row(field, input_id) %}
+    <label for="{{ input_id }}">{{ field.label.text }}</label>
+    {{ field(id=input_id) }}
+    {% for error in field.errors %}
+      <span class="field-error" id="{{ input_id }}-error">{{ error }}</span>
+    {% endfor %}
+  {% endmacro %}
+
+  <style>
+    .issue-form { display: flex; flex-direction: column; gap: 0.5rem; max-width: 36rem; }
+    .issue-form .row { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .issue-form .row > div { display: flex; flex-direction: column; gap: 0.25rem; }
+    .issue-form label { font-size: 0.875rem; }
+    .issue-form textarea { min-height: 6rem; }
+    .field-error { color: var(--destructive, var(--fg)); font-size: 0.875rem; }
+    .form-actions { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.5rem; }
+    .form-actions a { color: var(--muted-fg); }
+  </style>
+
+  <h1>{{ title }} <span class="badge">{{ project.key }}</span></h1>
+
+  <section class="card">
+    {% if issue %}
+      {% set action = url_for('issues.edit', project_id=project.id, issue_id=issue.id) %}
+    {% else %}
+      {% set action = url_for('issues.create', project_id=project.id) %}
+    {% endif %}
+    <form method="post" action="{{ action }}" class="issue-form" id="issue-form" novalidate>
+      {{ form.hidden_tag() }}
+      {% for error in form.form_errors %}
+        <p class="field-error" role="alert">{{ error }}</p>
+      {% endfor %}
+      {{ field_row(form.title, "issue-title") }}
+      {{ field_row(form.description, "issue-description") }}
+      <div class="row">
+        <div>{{ field_row(form.issue_type, "issue-type") }}</div>
+        <div>{{ field_row(form.priority, "issue-priority") }}</div>
+        <div>{{ field_row(form.story_points, "issue-points") }}</div>
+        <div>{{ field_row(form.assignee_id, "issue-assignee") }}</div>
+      </div>
+      <div class="form-actions">
+        {{ form.submit(id="issue-submit") }}
+        <a href="{{ url_for('issues.backlog', project_id=project.id) }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

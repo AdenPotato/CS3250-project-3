@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — TaskBoard{% endblock %}
+
+{% block content %}
+  <style>
+    .form-actions { display: flex; gap: 0.75rem; align-items: center; }
+    .form-actions a { color: var(--muted-fg); }
+  </style>
+
+  <h1>Delete issue <span class="badge">{{ project.key }}</span></h1>
+
+  <section class="card" id="confirm-delete">
+    <p>Delete <strong>{{ issue.issue_key }}</strong> {{ issue.title }}? This cannot be undone.</p>
+    <form method="post" action="{{ url_for('issues.delete', project_id=project.id, issue_id=issue.id) }}" class="form-actions">
+      {{ form.hidden_tag() }}
+      {{ form.submit(id="confirm-delete-submit") }}
+      <a href="{{ url_for('issues.backlog', project_id=project.id) }}">Cancel</a>
+    </form>
+  </section>
+{% endblock %}

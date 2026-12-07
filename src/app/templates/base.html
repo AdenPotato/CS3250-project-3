@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}TaskBoard{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('main.dashboard') }}">TaskBoard</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('my_work.index') }}">My Work</a>
+        {% if project is defined and project %}
+          {# project links only inside a project, pointing at that project #}
+          <span class="nav-project badge" id="nav-project">{{ project.key }}</span>
+          <a href="{{ url_for('board.index', project_id=project.id) }}" id="nav-board">Board</a>
+          <a href="{{ url_for('issues.backlog', project_id=project.id) }}" id="nav-backlog">Backlog</a>
+          <a href="{{ url_for('sprints.index', project_id=project.id) }}" id="nav-sprints">Sprints</a>
+          <a href="{{ url_for('members.index', project_id=project.id) }}" id="nav-members">Members</a>
+          <a href="{{ url_for('search.index', project_id=project.id) }}" id="nav-search">Search</a>
+        {% endif %}
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('auth.logout') }}" id="nav-logout">Log out</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" id="nav-login">Log in</a>
+          <a href="{{ url_for('main.register') }}">Register</a>
+        {% endif %}
+      </nav>
+      <div class="topbar-actions">
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false" title="Switch theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+        </button>
+      </div>
+    </header>
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
