@@ -1,0 +1,10 @@
+# coverage settings: measure the application package only, with branch coverage
+# so the white-box test's branches can be checked in htmlcov/.
+# Authors: Aden Lytle
+
+[run]
+source = src/app
+branch = True
+
+[html]
+directory = htmlcov

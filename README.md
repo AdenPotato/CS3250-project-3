@@ -252,11 +252,25 @@ Burndown chart (ideal and actual lines, sprint dates on the x-axis, remaining st
 
 # Testing
 
-- **White-box test:** to be written - identified by name, with its purpose, the functionality tested and the outcome.
-- **Black-box test:** to be written - identified by name, with its purpose, the functionality tested and the outcome.
-- **Coverage:** generated with Python's `coverage` tool into [htmlcov/](htmlcov/index.html). Overall coverage: to be reported.
+- **White-box test:** `tests/test_us7_sprints.py::test_white_box_us7_4_complete_returns_unfinished_issues`
+  - *Purpose:* check the loop inside `SprintService.complete_sprint`, written from the code: the method walks the sprint's issues and takes each one that is not Done out of the sprint, so the test sets up one issue on each side of that `if`.
+  - *Functionality tested:* US7.4, completing a sprint. The test calls the service directly against the test database. It marks the seeded In Progress issue WEB-2 as Done, leaves WEB-1 in To Do, starts the seeded Sprint 1 and completes it.
+  - *Outcome:* passed. The sprint's status is Completed, WEB-1 (To Do) is back in no sprint and WEB-2 (Done) stays in the sprint. Together with `test_us7_4_only_active_sprint_can_be_completed`, which hits the "only an active sprint can be completed" branch, every line and branch of `complete_sprint` is covered in [htmlcov/](htmlcov/index.html).
+- **Black-box test:** `tests/test_us7_sprints.py::test_black_box_us7_3_second_active_sprint_refused`
+  - *Purpose:* check US7.3 only from its acceptance criterion and the HTTP interface, with no knowledge of how the one-active-sprint rule is coded: post the forms a user would post and read the page that comes back.
+  - *Functionality tested:* US7.3, starting a sprint while another is active. Signed in as the owner through the Flask test client, the test creates Sprint 2, starts the seeded Sprint 1, then tries to start Sprint 2.
+  - *Outcome:* passed. The page shows "another sprint is already active" and Sprint 2 is still Planned.
+- **Coverage:** generated with Python's `coverage` tool into [htmlcov/](htmlcov/index.html), measuring `src/app` with branch coverage (settings in `.coveragerc`). Overall coverage: **93%** (1043 statements, 148 branches) across 120 passing tests.
 
 Neither the white-box nor the black-box test targets registration or authentication.
+
+Run both graded tests, or regenerate the report, from the repo root with the `db` container up:
+
+```bash
+PYTHONPATH=src pytest tests -k "white_box or black_box" -v
+PYTHONPATH=src coverage run -m pytest tests && coverage report && coverage html
+rm -f htmlcov/.gitignore    # coverage writes one; htmlcov/ must stay committed
+```
 
 # Deployment
 
