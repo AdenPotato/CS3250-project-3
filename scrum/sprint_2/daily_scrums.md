@@ -1,18 +1,17 @@
-# 99/99/99-99:99
+# 12/01/2026 - Time not recorded
 
-Participants: 
+Participants: IE, AL, HY, EDO, JDG (all)
 
-Notes...
+Start of the Sprint. We continued work on the project. Foundational aspects are done, mostly working on mainline features
 
-# 99/99/99-99:99
+# 12/03/2026 - 16:30
 
-Participants: 
+Participants: IE, AL, HY, EDO, JDG (all)
 
-Notes...
+After class we regrouped and got idea of where we are. We all are busy getting prepped for finals but all issues are in good states
 
-# 99/99/99-99:99
+# 12/06/2026 - 14:00
 
-Participants: 
+Participants:  IE, AL, HY, EDO, JDG (all)
 
-Notes...
-
+final Day. We all finished required issues and started working on optional issues. Objective is to do full release and finish notes by end of Today.
