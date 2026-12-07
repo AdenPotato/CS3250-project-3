@@ -14,9 +14,10 @@ Status as of 12/06/26.
 | --- | --- | --- | --- | --- |
 | #6 | US5: Create and edit issues in the backlog | US5 | AdenPotato | done |
 | #7 | US6: Board view with status changes | US6 | jdelagar | done |
-| #11 | US10: My work page | US10 | AdenPotato | open |
-| #12 | US11: Light and dark mode toggle | US11 | ellaevelynn | open |
+| #11 | US10: My work page | US10 | AdenPotato | done |
+| #12 | US11: Light and dark mode toggle | US11 | ellaevelynn | done |
 | #9 | US8: Comment on issues (planned for Sprint 3, done in Sprint 2) | US8 | damian-ortiz-elijah | done |
+| #10 | US9: Search issues (planned for Sprint 3, done in Sprint 2) | US9 | AdenPotato | done |
 | #38 | Fix: ignore claude worktrees and local settings | tooling | AdenPotato | done |
 | #41 | Test: refresh the coverage report after US8 | testing | AdenPotato | done |
 | #42 | Scrum: burndown chart image in the readme | scrum | AdenPotato | done |
