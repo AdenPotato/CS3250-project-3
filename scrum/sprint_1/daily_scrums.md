@@ -1,18 +1,18 @@
-# 99/99/99-99:99
+# 11/23/2026 - Time not recorded
 
-Participants: 
+Participants: IE, AL, HY, EDO, JDG (all)
 
-Notes...
+Created Inital Repo alongside getting the concept of the project correct. Started planning out issues and ideas for the project
 
-# 99/99/99-99:99
+# 11/25/2026 - 14:30
 
-Participants: 
+Participants: IE, AL, HY, EDO, JDG (all)
 
-Notes...
+Started Working on project. Created concepts (in javascript) as to vision. Started work on US1 alongside planning for more issues
 
-# 99/99/99-99:99
+# 11/27/2026 - 11:25
 
-Participants: 
+Participants:  IE, HY, EDO, JDG
 
-Notes...
+Continued Work on US1, Finals prep was starting to hit us so some issues were delayed slightly
 
