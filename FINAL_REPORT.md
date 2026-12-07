@@ -67,7 +67,6 @@ From the two retrospectives (held on Microsoft Teams with the whole team):
 
 What the project records add:
 
-- **Work was merged late.** No story was merged before 12/05, which is why the actual burndown stays flat for twelve days and then drops in two. Merging each story as soon as it passed its tests would have shown progress earlier, let Sprint 1 end with a v1 release, and spread out the reviewing.
 - **Reviews were thin.** Of the 24 pull requests merged into `dev`, 3 were approved by a teammate other than the author. The `dev` branch rule asked for one approval from 11/25, but it let repository admins bypass it, and under time pressure most pull requests were merged that way. Holding every pull request to a teammate's review would have shared knowledge of each story across the team and caught problems earlier; the CI check, added late in Sprint 2, now at least blocks a failing merge.
 - **Building the foundation first paid off.** Because every story depended only on the foundation, the stories could be built in parallel and finished in the same few days without blocking each other.
 - **Shared pieces need an owner.** The navigation and the base form styles were nobody's story; the navigation linked only to the seeded project until the final check caught it. A shared layout task with an owner would have avoided that.
