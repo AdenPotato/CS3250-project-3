@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — TaskBoard{% endblock %}
+
+{% block content %}
+  {% macro filter_field(field, input_id) %}
+    <div class="field">
+      <label for="{{ input_id }}">{{ field.label.text }}</label>
+      {{ field(id=input_id, class="input") }}
+      {% for error in field.errors %}
+        <span class="field-error" id="{{ input_id }}-error">{{ error }}</span>
+      {% endfor %}
+    </div>
+  {% endmacro %}
+
+  <style>
+    .search-filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+    .search-actions { display: flex; gap: 0.75rem; align-items: center; }
+    .search-actions a { color: var(--muted-fg); }
+    .search-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .search-table th, .search-table td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); }
+    .search-table th { color: var(--muted-fg); font-weight: 500; }
+    .field-error { color: var(--destructive, var(--fg)); font-size: 0.875rem; }
+  </style>
+
+  <h1>Search <span class="badge">{{ project.key }}</span></h1>
+
+  <section class="card">
+    <form method="get" action="{{ url_for('search.index', project_id=project.id) }}" id="search-form" novalidate>
+      {% for error in form.form_errors %}
+        <p class="field-error" role="alert">{{ error }}</p>
+      {% endfor %}
+      <div class="search-filters">
+        {{ filter_field(form.assignee_id, "search-assignee") }}
+        {{ filter_field(form.issue_type, "search-type") }}
+        {{ filter_field(form.priority, "search-priority") }}
+        {{ filter_field(form.status, "search-status") }}
+        <div class="search-actions">
+          <button type="submit" class="btn" id="search-submit">Apply filters</button>
+          <a href="{{ url_for('search.index', project_id=project.id) }}" id="search-clear">Clear</a>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  {% if issues %}
+    <section class="card">
+      <table class="search-table" id="search-results">
+        <thead>
+          <tr>
+            <th>Key</th><th>Title</th><th>Type</th><th>Priority</th>
+            <th>Status</th><th>Assignee</th><th>Sprint</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in issues %}
+            <tr id="result-{{ issue.id }}">
+              <td class="issue-key">{{ issue.issue_key }}</td>
+              <td class="issue-title">{{ issue.title }}</td>
+              <td class="issue-type">{{ issue.issue_type }}</td>
+              <td class="issue-priority">{{ issue.priority }}</td>
+              <td class="issue-status">{{ issue.status }}</td>
+              <td class="issue-assignee">{{ issue.assignee.username if issue.assignee else "Unassigned" }}</td>
+              <td class="issue-sprint">{{ issue.sprint.name if issue.sprint else "Backlog" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% elif not form.errors and not form.form_errors %}
+    <div class="card empty-state" id="search-empty"><p>No issues match these filters</p></div>
+  {% endif %}
+{% endblock %}
