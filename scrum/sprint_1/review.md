@@ -9,6 +9,7 @@ Participants: AL, JDG, IE, EDO, HY (all members)
 * **Sprint Duration:** 11/23/2026 – 11/29/2026
 * **Scrum Master:** Aden L.
 * **Development Team:** Isabella E., Johnny G., Elijah D.O, Hilb Y, Aden L.
+* **Board:** no board screenshot was taken at the end of Sprint 1; the board and its history are on the [CS3250 Project 3 Board](https://github.com/users/AdenPotato/projects/7).
 
 ---
 
