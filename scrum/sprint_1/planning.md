@@ -26,7 +26,7 @@ Status as of 12/06/26.
 | #24 | Scrum: create the project 3 board and sprint milestones | scrum | AdenPotato | done |
 | #25 | Scrum: fill the readme team table | scrum | AdenPotato | done |
 | #26 | Scrum: score the product backlog and write the sprint plan | scrum | AdenPotato | done |
-| #27 | Scrum: record sprint 1 planning and daily scrums | scrum | AdenPotato | open |
+| #27 | Scrum: record sprint 1 planning and daily scrums | scrum | AdenPotato | done |
 | #29 | Test: name the white-box and black-box tests and publish coverage | testing | AdenPotato | done |
 | #30 | Deploy: write the readme deployment section | deployment | AdenPotato | done |
 | #31 | Deploy: release v1 | deployment | AdenPotato | open |
